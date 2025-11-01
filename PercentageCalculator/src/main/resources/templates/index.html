@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percentage Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      padding: 40px 50px;
+      max-width: 550px;
+      width: 100%;
+      text-align: center;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-weight: 500;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #2575fc;
+      box-shadow: 0 0 5px rgba(37, 117, 252, 0.5);
+    }
+
+    button {
+      margin-top: 25px;
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
+      border: none;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      transform: scale(1.02);
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #222;
+      display: none;
+    }
+
+    .footer {
+      font-size: 13px;
+      margin-top: 30px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Percentage Calculator</h1>
+
+    <label for="username">👤 Username</label>
+    <input type="text" id="username" placeholder="Enter your name" required />
+
+    <label for="level">🎯 Level</label>
+    <select id="level" onchange="updateSubjects()">
+      <option value="">Select Level</option>
+      <option value="10th">10th Standard</option>
+      <option value="12th">12th Standard</option>
+      <option value="Engineering">Engineering</option>
+      <option value="Arts">Arts</option>
+    </select>
+
+    <div id="subjects"></div>
+
+    <button onclick="generatePercentage()">Generate Percentage</button>
+
+    <div class="result" id="resultBox"></div>
+
+    <div class="footer">
+      © 2025 Percentage Calculator | Built with 💙 using Spring Boot + PostgreSQL
+    </div>
+  </div>
+
+  <script>
+    function updateSubjects() {
+      const level = document.getElementById("level").value;
+      const subjectsDiv = document.getElementById("subjects");
+      subjectsDiv.innerHTML = "";
+
+      let subjects = [];
+      if (level === "10th") {
+        subjects = ["Tamil", "English", "Mathematics", "Science", "Social Science"];
+      } else if (level === "12th") {
+        subjects = ["Tamil", "English", "Physics", "Chemistry", "Maths", "Biology/Computer Science"];
+      } else if (level === "Engineering") {
+        subjects = Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`);
+      } else if (level === "Arts") {
+        subjects = Array.from({ length: 6 }, (_, i) => `Semester ${i + 1}`);
+      }
+
+      subjects.forEach(sub => {
+        const label = document.createElement("label");
+        label.textContent = sub;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.placeholder = `Enter marks for ${sub}`;
+        input.min = 0;
+        input.max = 100;
+        input.classList.add("mark");
+
+        subjectsDiv.appendChild(label);
+        subjectsDiv.appendChild(input);
+      });
+    }
+
+    async function generatePercentage() {
+      const username = document.getElementById("username").value.trim();
+      const level = document.getElementById("level").value;
+      const marks = Array.from(document.querySelectorAll(".mark")).map(inp => parseFloat(inp.value) || 0);
+      const resultBox = document.getElementById("resultBox");
+
+      if (!username || !level || marks.some(m => m <= 0)) {
+        alert("⚠️ Please fill all fields correctly!");
+        return;
+      }
+
+      const response = await fetch("/api/calculate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, level, marks })
+      });
+
+      const percentage = await response.json();
+      resultBox.style.display = "block";
+      resultBox.textContent = `🎉 Hi ${username}! Your ${level} Percentage is: ${percentage.toFixed(2)}%`;
+    }
+  </script>
+</body>
+</html>
